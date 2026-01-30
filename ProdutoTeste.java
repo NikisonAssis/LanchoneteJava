@@ -5,6 +5,10 @@ import java.util.Scanner;
 public class ProdutoTeste {
 
     public static void main(String[] args) {
+        Produto[] carrinho = new Produto[10];
+        int contadorItens = 0;
+        boolean continuarComprando = true;
+
         Scanner input = new Scanner(System.in);
 
         // instaciando o objeto:
@@ -66,24 +70,39 @@ public class ProdutoTeste {
         System.out.println("Nome: " + cardapio[4].nome + "||" + " Código na prateleira: " + cardapio[4].codigo);
         System.out.println("Nome: " + cardapio[5].nome + "||" + " Código na prateleira: " + cardapio[5].codigo);
 
-        Produto produtoEscolhido = funcoes.localizarProduto(cardapio); // acessa a minha função e vai no cardapio
-        if (produtoEscolhido != null) { // se produto escolhido for diferente de null ele retorna o nome e preço
-            System.out.println("Produto " + produtoEscolhido.nome);
-            System.out.printf("💰 Preço: R$ %.2f%n", produtoEscolhido.preco);
+        while (continuarComprando) {
 
-            System.out.println("Deseja realizar o pedido? (S/N");
-            String resposta = input.next();
+            Produto produtoEscolhido = Funcoes.localizarProduto(cardapio);
 
-            if (resposta.equalsIgnoreCase("S")) {
+            if (produtoEscolhido != null) {
+                System.out.println("Produto " + produtoEscolhido.nome);
+                System.out.printf("💰 Preço: R$ %.2f%n", produtoEscolhido.preco);
 
-                funcoes.processarPedido(produtoEscolhido);
+                System.out.println("Deseja realizar o pedido? (S/N)");
+                String resposta = input.next();
+
+                if (resposta.equalsIgnoreCase("S")) {
+                    contadorItens = Funcoes.adicionarAoCarrinho(carrinho, produtoEscolhido, contadorItens);
+                    System.out.println(produtoEscolhido.nome + " adicionado ao carrinho!");
+                } else {
+                    System.out.println("Pedido cancelado.");
+                }
+
             } else {
-                System.out.println("Pedido cancelado. Voltando ao menu...");
+                System.out.println("Produto não existe.");
             }
 
-        } else { // se nao mostra produto nao existente
-            System.out.println("Produto não existe.");
+            System.out.println("\nDeseja fazer outro pedido? (S/N)");
+            String querSair = input.next();
+
+            if (querSair.equalsIgnoreCase("N")) {
+                continuarComprando = false;
+            }
+
         }
+
+        System.out.println("Finalizando sua compra...");
+        Funcoes.processarPedido(carrinho, contadorItens);
     }
 
 }
